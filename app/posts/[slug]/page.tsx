@@ -5,7 +5,7 @@ import { getPostBySlug, getPublishedPosts } from "@/lib/notion";
 import { NotionRenderer } from "@/components/NotionRenderer";
 import type { Metadata } from "next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
 export async function generateStaticParams() {
   const posts = await getPublishedPosts();

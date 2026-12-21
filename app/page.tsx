@@ -12,7 +12,7 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "My Notion Blog",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    url: process.env.SITE_URL || "http://localhost:3000",
   };
 
   return (
