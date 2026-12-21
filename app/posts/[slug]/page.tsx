@@ -1,42 +1,53 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPostBySlug } from "@/lib/notion";
+import { getPostBySlug, getPublishedPosts } from "@/lib/notion";
 import { NotionRenderer } from "@/components/NotionRenderer";
 import type { Metadata } from "next";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    slug: post.slug,
+  }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await getPostBySlug(decodeURIComponent(slug));
+  try {
+    const { slug } = await params;
+    const article = await getPostBySlug(decodeURIComponent(slug));
 
-  if (!article) {
-    return { title: "記事が見つかりません" };
+    if (!article) {
+      return { title: "記事が見つかりません" };
+    }
+
+    const description = article.description || `${article.title}についての記事です。`;
+    const url = `${SITE_URL}/posts/${article.slug}`;
+
+    return {
+      title: article.title,
+      description,
+      alternates: {
+        canonical: url,
+      },
+      openGraph: {
+        title: article.title,
+        description,
+        type: "article",
+        url,
+        publishedTime: article.date || undefined,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: article.title,
+        description,
+      },
+    };
+  } catch {
+    return { title: "My Notion Blog" };
   }
-
-  const description = article.description || `${article.title}についての記事です。`;
-  const url = `${SITE_URL}/posts/${article.slug}`;
-
-  return {
-    title: article.title,
-    description,
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      title: article.title,
-      description,
-      type: "article",
-      url,
-      publishedTime: article.date || undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: article.title,
-      description,
-    },
-  };
 }
 
 async function ArticleBody({ params }: { params: Promise<{ slug: string }> }) {
